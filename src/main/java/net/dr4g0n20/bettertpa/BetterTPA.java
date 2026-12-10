@@ -297,10 +297,19 @@ public class BetterTPA extends JavaPlugin implements Listener, CommandExecutor {
                 Location candidate = new Location(world, x + 0.5, y, z + 0.5, center.getYaw(), center.getPitch());
                 if (!isSafeBlock(candidate)) continue;
                 if (nearHostile(candidate)) continue;
-                if (avoidKillerArea && pd != null && pd.killerDeathLocation != null
-                        && pd.killerDeathLocation.getWorld() != null
-                        && pd.killerDeathLocation.getWorld().equals(world)
-                        && pd.killerDeathLocation.distance(candidate) < getConfig().getDouble("killer-area-distance", 32.0)) continue;
+                double killerDistance = getConfig().getDouble("killer-area-distance", 32.0);
+                if (avoidKillerArea && pd != null) {
+                    // Keep the death area excluded even if the killer has logged out.
+                    if (pd.killerDeathLocation != null && pd.killerDeathLocation.getWorld() != null
+                            && pd.killerDeathLocation.getWorld().equals(world)
+                            && pd.killerDeathLocation.distance(candidate) < killerDistance) continue;
+                    // Also avoid the killer's current position if they are still online.
+                    if (pd.lastKiller != null) {
+                        Player killer = Bukkit.getPlayer(pd.lastKiller);
+                        if (killer != null && killer.isOnline() && killer.getWorld().equals(world)
+                                && killer.getLocation().distance(candidate) < killerDistance) continue;
+                    }
+                }
                 return candidate;
             }
         }
