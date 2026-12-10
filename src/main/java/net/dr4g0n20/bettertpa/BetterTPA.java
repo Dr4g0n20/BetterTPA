@@ -289,7 +289,7 @@ public class BetterTPA extends JavaPlugin implements Listener, CommandExecutor {
         PlayerData pd = playerData.get(playerId);
         for (int[] offset : offsets) {
             for (int dy = 0; dy <= height * 2; dy++) {
-                int y = cy + (dy <= height ? dy : height - (dy - height));
+                int y = cy + (dy <= height ? dy : -(dy - height));
                 int x = cx + offset[0];
                 int z = cz + offset[1];
                 if (y < 1 || y >= world.getMaxHeight() - 1) continue;
