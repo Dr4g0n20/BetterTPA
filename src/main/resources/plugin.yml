@@ -1,0 +1,40 @@
+name: BetterTPA
+version: 1.0.0
+main: net.dr4g0n20.bettertpa.BetterTPA
+author: Dr4g0n20
+description: Teleport requests with safe teleport history.
+commands:
+  tpa:
+    description: Request to teleport to a player.
+    usage: /tpa <player>
+  tpahere:
+    description: Request a player to teleport to you.
+    usage: /tpahere <player>
+  tpaccept:
+    description: Accept a teleport request.
+    usage: /tpaccept
+  tpdeny:
+    description: Deny a teleport request.
+    usage: /tpdeny
+  tpcancel:
+    description: Cancel your outgoing teleport request.
+    usage: /tpcancel
+  back:
+    description: Return to where you last teleported from.
+    usage: /back
+  tpignore:
+    description: Ignore teleport requests from a player.
+    usage: /tpignore <player>
+  tpunignore:
+    description: Stop ignoring a player.
+    usage: /tpunignore <player>
+  tpatoggle:
+    description: Toggle incoming teleport requests.
+    usage: /tpatoggle
+permissions:
+  bettertpa.use:
+    default: true
+  bettertpa.back:
+    default: true
+  bettertpa.admin:
+    default: op
