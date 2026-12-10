@@ -1,0 +1,8 @@
+request-expiry-seconds: 60
+teleport-delay-seconds: 3
+safe-search-radius: 16
+safe-search-height: 4
+hostile-mob-distance: 8
+killer-area-distance: 32
+cancel-on-move: true
+cancel-on-damage: true
