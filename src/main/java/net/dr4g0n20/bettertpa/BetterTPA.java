@@ -241,9 +241,17 @@ public class BetterTPA extends JavaPlugin implements Listener, CommandExecutor {
             @Override public void run() {
                 countdowns.remove(mover.getUniqueId());
                 if (!mover.isOnline()) return;
-                Location safe = findSafeLocation(requested, mover.getUniqueId(), avoidKillerArea);
+                Location safe;
+                if ("/back".equals(reason)) {
+                    // /back must use the exact saved location, never a nearby substitute.
+                    safe = isExactSafeDestination(requested) ? requested.clone() : null;
+                } else {
+                    safe = findSafeLocation(requested, mover.getUniqueId(), avoidKillerArea);
+                }
                 if (safe == null) {
-                    message(mover, "No safe destination was found. Teleport cancelled.");
+                    message(mover, "/back".equals(reason)
+                            ? "Your last location is blocked or dangerous. Teleport cancelled."
+                            : "No safe destination was found. Teleport cancelled.");
                     return;
                 }
                 Location origin = mover.getLocation().clone();
@@ -316,6 +324,16 @@ public class BetterTPA extends JavaPlugin implements Listener, CommandExecutor {
         return null;
     }
 
+    private boolean isExactSafeDestination(Location location) {
+        if (location == null || location.getWorld() == null) return false;
+        World world = location.getWorld();
+        int x = location.getBlockX();
+        int z = location.getBlockZ();
+        if (location.getBlockY() < 1 || location.getBlockY() >= world.getMaxHeight() - 1) return false;
+        if (!world.isChunkLoaded(x >> 4, z >> 4)) return false;
+        return isSafeBlock(location);
+    }
+
     private boolean isSafeBlock(Location feet) {
         Material ground = feet.clone().subtract(0, 1, 0).getBlock().getType();
         Material atFeet = feet.getBlock().getType();
@@ -380,12 +398,13 @@ public class BetterTPA extends JavaPlugin implements Listener, CommandExecutor {
     public void onDeath(PlayerDeathEvent event) {
         Player victim = event.getEntity();
         Player killer = victim.getKiller();
+        // The most recent death becomes a valid /back destination, even without a player killer.
+        data(victim).lastFrom = victim.getLocation().clone();
         if (killer != null) {
             data(victim).killerDeathLocation = victim.getLocation().clone();
             data(victim).lastKiller = killer.getUniqueId();
-            savePlayerData();
         }
-        // Death never overwrites lastFrom: /back remains teleport history, not a death-location command.
+        savePlayerData();
     }
 
     private void loadPlayerData() {
